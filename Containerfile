@@ -11,6 +11,13 @@ RUN apt-get update \
  && python3 -m venv /opt/esptool \
  && /opt/esptool/bin/pip install --no-cache-dir --disable-pip-version-check "esptool==${ESPTOOL_VERSION}" \
  && install -d -o esp -g esp /cache /project
+# For VS Code. Newer versions need a newer cargo than the base image has: update both together.
+ARG RUST_ANALYZER_VERSION=2026-04-13
+ARG RUST_ANALYZER_SHA256=9faaf99da0b22d3416e040e423b0591a6fa98f63e3b3f9f9f0984be89165e747
+RUN curl -fsSL "https://github.com/rust-lang/rust-analyzer/releases/download/${RUST_ANALYZER_VERSION}/rust-analyzer-x86_64-unknown-linux-gnu.gz" \
+      | gunzip > /usr/local/bin/rust-analyzer \
+ && echo "${RUST_ANALYZER_SHA256}  /usr/local/bin/rust-analyzer" | sha256sum -c \
+ && chmod 755 /usr/local/bin/rust-analyzer
 COPY --chmod=755 bin/ /usr/local/bin/
 
 # Everything downloaded or built goes to the volume on /cache. "cargo run" flashes the board.
