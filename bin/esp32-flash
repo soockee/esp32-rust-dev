@@ -1,0 +1,10 @@
+#!/bin/sh
+# Writes a compiled program to the board. Cargo runs this for "cargo run".
+# stdin and stdout carry the serial data to and from esp32.ps1, so messages go to stderr.
+set -eu
+espflash save-image --chip esp32 --flash-size 4mb --merge --skip-padding "$1" /tmp/image.bin >&2
+exec 3<&0
+socat - TCP-LISTEN:7777,bind=127.0.0.1 <&3 &
+sleep 1
+/opt/esptool/bin/esptool --chip esp32 --port socket://127.0.0.1:7777 --baud 115200 \
+  --before no-reset --after no-reset write-flash 0x0 /tmp/image.bin >&2

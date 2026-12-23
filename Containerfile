@@ -1,0 +1,24 @@
+# Rust for the ESP32: compiler, ESP-IDF build dependencies and flashing tools. Used by esp32.ps1.
+FROM docker.io/espressif/idf-rust:esp32_1.95.0.0@sha256:1f90203f191cc94d7da1acf4da0e0e87aac128165115c1512f30668359f09dc6
+
+USER root
+ARG ESPTOOL_VERSION=5.3.1
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      bison ca-certificates cmake curl flex gcc git gperf libc6-dev libffi-dev libssl-dev libudev-dev \
+      libusb-1.0-0 ninja-build pkg-config python3 python3-pip python3-venv socat unzip wget xz-utils \
+ && rm -rf /var/lib/apt/lists/* \
+ && python3 -m venv /opt/esptool \
+ && /opt/esptool/bin/pip install --no-cache-dir --disable-pip-version-check "esptool==${ESPTOOL_VERSION}" \
+ && install -d -o esp -g esp /cache /project
+COPY --chmod=755 bin/ /usr/local/bin/
+
+# Everything downloaded or built goes to the volume on /cache. "cargo run" flashes the board.
+ENV CARGO_HOME=/cache/cargo \
+    ESP_IDF_TOOLS_INSTALL_DIR=custom:/cache/espressif \
+    CARGO_TARGET_XTENSA_ESP32_ESPIDF_RUNNER=esp32-flash
+
+USER esp
+WORKDIR /project
+ENTRYPOINT ["bash", "-c", "source ~/export-esp.sh && exec \"$@\"", "bash"]
+CMD ["bash"]
