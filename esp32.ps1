@@ -1,5 +1,5 @@
 # Builds, tests and flashes Rust programs for the ESP32 with the tools in a Podman container.
-#   esp32.ps1 test      run the tests of the effects on this computer, no board needed
+#   esp32.ps1 test      run the tests of the libraries on this computer, no board needed
 #   esp32.ps1 build     compile the firmware
 #   esp32.ps1 flash     compile the firmware and write it to the board
 #   esp32.ps1 monitor   show the board's output and send it the keys you press (Ctrl+C stops)
@@ -49,8 +49,11 @@ if ($Command -eq 'shell') {
 }
 
 if ($Command -eq 'test') {
-    podman @run -w /project/effects -e "CARGO_TARGET_DIR=/cache/target/$name/effects" esp32-rust-dev cargo test
-    if ($LASTEXITCODE -ne 0) { throw 'Tests failed.' }
+    # Every folder with a library. The firmware and the web page only run on their own machines.
+    foreach ($library in Get-ChildItem "$Project/*/Cargo.toml" | ForEach-Object { $_.Directory.Name } | Where-Object { $_ -notin 'firmware', 'page' }) {
+        podman @run -w "/project/$library" -e "CARGO_TARGET_DIR=/cache/target/$name/effects" esp32-rust-dev cargo test
+        if ($LASTEXITCODE -ne 0) { throw "Tests of $library failed." }
+    }
 }
 
 if ($Command -in 'build', 'flash') {

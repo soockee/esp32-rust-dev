@@ -7,7 +7,7 @@ A Podman container for writing Rust on the ESP32, with one script to test, build
 Connect the board by USB, then run the script from a project folder such as [pedal-rs](https://github.com/soockee/pedal-rs):
 
 ```powershell
-../esp32-rust-dev/esp32.ps1 test      # run the effects' tests on this computer
+../esp32-rust-dev/esp32.ps1 test      # run the libraries' tests on this computer
 ../esp32-rust-dev/esp32.ps1 build     # compile the firmware
 ../esp32-rust-dev/esp32.ps1 flash     # compile it and write it to the board
 ../esp32-rust-dev/esp32.ps1 monitor   # show output and send key presses, Ctrl+C stops
